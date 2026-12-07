@@ -438,7 +438,14 @@
     font-size: 18px; font-weight: 700; color: var(--text);
     font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere;
   }
-  .goal-row-gap.is-short .goal-row-value{ color: var(--warn); }
+  .goal-row-gap.is-short .goal-row-value{ color: var(--bad); }
+  .goal-card.is-short{
+    background: linear-gradient(155deg, rgba(232,25,44,0.14), transparent 70%), var(--bg-2);
+    border-color: var(--bad);
+    box-shadow: 0 0 0 4px rgba(232,25,44,0.14), 0 10px 30px -12px var(--bad);
+  }
+  .goal-card.is-short .card-label,
+  .goal-card.is-short .card-value{ color: var(--bad); }
   .goal-row-gap.is-hit .goal-row-value{ color: var(--good); }
 
   .badge{
@@ -623,11 +630,11 @@
             <div class="card-sub" id="outMetaSub"></div>
             <div class="goal-rows">
               <div class="goal-row">
-                <span class="goal-row-label">Gerado no cenário simulado</span>
+                <span class="goal-row-label">Leads qualificados gerados no cenário</span>
                 <span class="goal-row-value" id="outMetaGerado">0</span>
               </div>
               <div class="goal-row goal-row-gap" id="goalGapRow">
-                <span class="goal-row-label" id="outMetaGapLabel">Faltou no cenário simulado</span>
+                <span class="goal-row-label" id="outMetaGapLabel">Leads qualificados que faltaram</span>
                 <span class="goal-row-value" id="outMetaGap">0</span>
               </div>
             </div>
@@ -861,7 +868,9 @@
     var gapEl = document.getElementById('outMetaGap');
     var gapLabelEl = document.getElementById('outMetaGapLabel');
     document.getElementById('outMetaGerado').textContent = fmtInt(mqls);
+    var goalCardEl = document.getElementById('goalCard');
     gapRow.classList.remove('is-short', 'is-hit');
+    goalCardEl.classList.remove('is-short');
     if (pMql > 0 && pAgendamento > 0 && pComparecimento > 0 && pConversao > 0){
       var up = function(n){ return Math.ceil(n - 1e-9); };
       var vendasNec = up(meta / ticket);
@@ -871,19 +880,22 @@
       metaMqlEl.textContent = fmtInt(mqlNec);
       metaSubEl.textContent = 'MQLs por mês para faturar R$ ' + fmtInt(meta) + ' (' + fmtInt(vendasNec) + ' vendas)';
       if (mqls >= mqlNec){
-        gapLabelEl.textContent = 'Meta batida — sobra no cenário';
+        gapLabelEl.textContent = 'Meta batida — leads qualificados a mais';
         gapEl.textContent = '+' + fmtInt(mqls - mqlNec);
         gapRow.classList.add('is-hit');
       } else {
-        gapLabelEl.textContent = 'Faltou no cenário simulado';
+        gapLabelEl.textContent = 'Leads qualificados que faltaram';
         gapEl.textContent = fmtInt(mqlNec - mqls);
         gapRow.classList.add('is-short');
+        goalCardEl.classList.add('is-short');
       }
     } else {
       metaMqlEl.textContent = '—';
       metaSubEl.textContent = 'Com alguma taxa em 0% não dá para bater a meta. Ajuste as taxas.';
-      gapLabelEl.textContent = 'Faltou no cenário simulado';
+      gapLabelEl.textContent = 'Leads qualificados que faltaram';
       gapEl.textContent = '—';
+      gapRow.classList.add('is-short');
+      goalCardEl.classList.add('is-short');
     }
 
     document.getElementById('res-leads').innerHTML = '≈ <b>' + fmtInt(leads) + '</b> leads/mês <span class="field-result-sep">·</span> <b>' + fmtInt(leadsPorDia) + '</b> leads/dia';
