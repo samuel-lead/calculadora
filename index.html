@@ -419,6 +419,28 @@
   .card-value small{ font-size: 13px; color: var(--text-faint); font-weight: 600; margin-right: 2px; }
   .card-sub{ margin-top: 6px; font-size: 12px; color: var(--text-faint); }
 
+  .goal-card{
+    background: linear-gradient(155deg, var(--accent-soft), transparent 70%), var(--bg-2);
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft), 0 10px 30px -12px var(--accent);
+    padding: 18px 18px 14px;
+  }
+  .goal-card .card-label{ color: var(--accent-2); }
+  .goal-card .card-value{ font-size: 38px; color: var(--accent-2); line-height: 1.1; }
+  .goal-rows{ margin-top: 14px; border-top: 1px solid var(--border-soft); }
+  .goal-row{
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-soft);
+  }
+  .goal-row:last-child{ border-bottom: 0; padding-bottom: 2px; }
+  .goal-row-label{ font-size: 12.5px; color: var(--text-faint); font-weight: 600; }
+  .goal-row-value{
+    font-size: 18px; font-weight: 700; color: var(--text);
+    font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere;
+  }
+  .goal-row-gap.is-short .goal-row-value{ color: var(--warn); }
+  .goal-row-gap.is-hit .goal-row-value{ color: var(--good); }
+
   .badge{
     display: inline-flex;
     align-items: center;
@@ -595,10 +617,20 @@
             <div class="card-sub">90 atendimentos/mês por closer</div>
           </div>
 
-          <div class="card card-hero">
+          <div class="card goal-card" id="goalCard">
             <div class="card-label">Leads qualificados (MQL) para bater a meta</div>
             <div class="card-value" id="outMetaMql">0</div>
             <div class="card-sub" id="outMetaSub"></div>
+            <div class="goal-rows">
+              <div class="goal-row">
+                <span class="goal-row-label">Gerado no cenário simulado</span>
+                <span class="goal-row-value" id="outMetaGerado">0</span>
+              </div>
+              <div class="goal-row goal-row-gap" id="goalGapRow">
+                <span class="goal-row-label" id="outMetaGapLabel">Faltou no cenário simulado</span>
+                <span class="goal-row-value" id="outMetaGap">0</span>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -825,6 +857,11 @@
     var meta = state.metaFaturamento;
     var metaMqlEl = document.getElementById('outMetaMql');
     var metaSubEl = document.getElementById('outMetaSub');
+    var gapRow = document.getElementById('goalGapRow');
+    var gapEl = document.getElementById('outMetaGap');
+    var gapLabelEl = document.getElementById('outMetaGapLabel');
+    document.getElementById('outMetaGerado').textContent = fmtInt(mqls);
+    gapRow.classList.remove('is-short', 'is-hit');
     if (pMql > 0 && pAgendamento > 0 && pComparecimento > 0 && pConversao > 0){
       var up = function(n){ return Math.ceil(n - 1e-9); };
       var vendasNec = up(meta / ticket);
@@ -833,9 +870,20 @@
       var mqlNec = up(agendNec / pAgendamento);
       metaMqlEl.textContent = fmtInt(mqlNec);
       metaSubEl.textContent = 'MQLs por mês para faturar R$ ' + fmtInt(meta) + ' (' + fmtInt(vendasNec) + ' vendas)';
+      if (mqls >= mqlNec){
+        gapLabelEl.textContent = 'Meta batida — sobra no cenário';
+        gapEl.textContent = '+' + fmtInt(mqls - mqlNec);
+        gapRow.classList.add('is-hit');
+      } else {
+        gapLabelEl.textContent = 'Faltou no cenário simulado';
+        gapEl.textContent = fmtInt(mqlNec - mqls);
+        gapRow.classList.add('is-short');
+      }
     } else {
       metaMqlEl.textContent = '—';
       metaSubEl.textContent = 'Com alguma taxa em 0% não dá para bater a meta. Ajuste as taxas.';
+      gapLabelEl.textContent = 'Faltou no cenário simulado';
+      gapEl.textContent = '—';
     }
 
     document.getElementById('res-leads').innerHTML = '≈ <b>' + fmtInt(leads) + '</b> leads/mês <span class="field-result-sep">·</span> <b>' + fmtInt(leadsPorDia) + '</b> leads/dia';
