@@ -589,6 +589,12 @@
             <div class="card-sub">90 atendimentos/mês por closer</div>
           </div>
 
+          <div class="card card-hero">
+            <div class="card-label">Leads qualificados (MQL) para bater a meta</div>
+            <div class="card-value" id="outMetaMql">0</div>
+            <div class="card-sub" id="outMetaSub"></div>
+          </div>
+
         </div>
       </section>
     </div>
@@ -648,7 +654,7 @@
       capsFmt: function(v){ return 'R$ ' + fmtInt(v); }
     },
     {
-      id: 'precoLead', label: 'Preço por Lead', prefix: 'R$',
+      id: 'precoLead', label: 'Custo por Lead', prefix: 'R$',
       min: 1, max: 200, step: 1, value: 5,
       capsFmt: function(v){ return 'R$ ' + fmtInt(v); },
       resultId: 'res-leads', resultLabel: 'leads/mês'
@@ -687,6 +693,11 @@
     {
       id: 'ticketMedio', label: 'Ticket Médio', prefix: 'R$',
       min: 100, max: 300000, step: 100, value: 1000,
+      capsFmt: function(v){ return 'R$ ' + fmtInt(v); }
+    },
+    {
+      id: 'metaFaturamento', label: 'Meta de Faturamento', prefix: 'R$',
+      min: 1000, max: 2000000, step: 1000, value: 50000,
       capsFmt: function(v){ return 'R$ ' + fmtInt(v); }
     }
   ];
@@ -802,6 +813,22 @@
     document.getElementById('outRoi').textContent = roi.toLocaleString('pt-BR', {minimumFractionDigits:1, maximumFractionDigits:1}) + 'x';
     document.getElementById('outSdrs').textContent = fmtInt(sdrs);
     document.getElementById('outClosers').textContent = fmtInt(closers);
+
+    var meta = state.metaFaturamento;
+    var metaMqlEl = document.getElementById('outMetaMql');
+    var metaSubEl = document.getElementById('outMetaSub');
+    if (pMql > 0 && pAgendamento > 0 && pComparecimento > 0 && pConversao > 0){
+      var up = function(n){ return Math.ceil(n - 1e-9); };
+      var vendasNec = up(meta / ticket);
+      var compNec = up(vendasNec / pConversao);
+      var agendNec = up(compNec / pComparecimento);
+      var mqlNec = up(agendNec / pAgendamento);
+      metaMqlEl.textContent = fmtInt(mqlNec);
+      metaSubEl.textContent = 'MQLs por mês para faturar R$ ' + fmtInt(meta) + ' (' + fmtInt(vendasNec) + ' vendas)';
+    } else {
+      metaMqlEl.textContent = '—';
+      metaSubEl.textContent = 'Com alguma taxa em 0% não dá para bater a meta. Ajuste as taxas.';
+    }
 
     document.getElementById('res-leads').innerHTML = '≈ <b>' + fmtInt(leads) + '</b> leads/mês <span class="field-result-sep">·</span> <b>' + fmtInt(leadsPorDia) + '</b> leads/dia';
     document.getElementById('res-mqls').innerHTML = '≈ <b>' + fmtInt(mqls) + '</b> MQLs/mês';
