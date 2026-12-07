@@ -185,6 +185,7 @@
   }
 
   .panel, .card{ min-width: 0; }
+  .goal-panel{ margin-bottom: 22px; }
   .panel{
     background: var(--surface);
     border: 1px solid var(--border);
@@ -538,6 +539,11 @@
   </div>
 
   <main>
+    <section class="panel goal-panel">
+      <div class="panel-head"><span class="dot"></span><h2>Sua meta</h2></div>
+      <div class="fields" id="goalFields"></div>
+    </section>
+
     <div class="grid">
       <!-- CONFIG PANEL -->
       <section class="panel">
@@ -698,7 +704,8 @@
     {
       id: 'metaFaturamento', label: 'Meta de Faturamento', prefix: 'R$',
       min: 1000, max: 2000000, step: 1000, value: 50000,
-      capsFmt: function(v){ return 'R$ ' + fmtInt(v); }
+      capsFmt: function(v){ return 'R$ ' + fmtInt(v); },
+      host: 'goal'
     }
   ];
 
@@ -706,6 +713,7 @@
   FIELDS.forEach(function(f){ state[f.id] = f.value; });
 
   var fieldsEl = document.getElementById('fields');
+  var goalEl = document.getElementById('goalFields');
 
   FIELDS.forEach(function(f){
     var field = document.createElement('div');
@@ -743,7 +751,7 @@
       '<div class="range-caps"><span>' + f.capsFmt(f.min) + '</span><span>' + f.capsFmt(f.max) + '</span></div>' +
       notesHtml + resultHtml;
 
-    fieldsEl.appendChild(field);
+    (f.host === 'goal' ? goalEl : fieldsEl).appendChild(field);
 
     var numEl = field.querySelector('#num-' + f.id);
     var rangeEl = field.querySelector('#range-' + f.id);
